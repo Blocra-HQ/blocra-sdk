@@ -1,0 +1,28 @@
+{
+  "name": "blocra-sdk-monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/sdk",
+    "packages/react"
+  ],
+  "scripts": {
+    "gen:api": "openapi-typescript ${OPENAPI:-../blocra-backend/openapi.json} -o packages/sdk/src/api.ts",
+    "build": "npm run build -w @blocra/sdk && npm run build -w @blocra/react",
+    "typecheck": "npm run typecheck -w @blocra/sdk && npm run typecheck -w @blocra/react",
+    "test": "vitest run",
+    "test:it": "vitest run packages/sdk/test/integration.test.ts",
+    "check:fixtures": "vitest run packages/sdk/test/parity.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.16.5",
+    "@types/react": "^18.3.23",
+    "openapi-typescript": "^7.13.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -79,21 +79,37 @@ export interface MetricsQuery {
   name?: string;
 }
 
+/** GET /api/v1/metrics over [from, to) (unix seconds). */
 export interface Metrics {
-  from?: number | string;
-  to?: number | string;
-  events: { name: string; count: number }[];
-  daily: { day: string; name: string; count: number }[];
-  amounts: { asset: string; total: string }[];
-  recipes?: { id: number; name: string; value: unknown }[];
-  [key: string]: unknown;
+  project_id: number;
+  from: number;
+  to: number;
+  name: string | null;
+  /** All events in the range. */
+  total: number;
+  /** Counts by event name, largest first. */
+  by_name: { name: string; count: number }[];
+  /** Counts by UTC day (YYYY-MM-DD) and name. */
+  by_day: { day: string; name: string; count: number }[];
+  /** Amount sums by asset, over events that carry both. */
+  amounts: { asset: string; sum: number; count: number }[];
+  /** The project's saved metric recipes (values come from the recipe routes). */
+  recipes: { id: number; name: string; category: string | null; kind: string }[];
 }
 
 export interface ProjectSummary {
   id: number;
   name: string;
-  description?: string | null;
-  [key: string]: unknown;
+  description: string | null;
+  logo_url: string | null;
+  github_repo: string | null;
+}
+
+/** GET /api/v1/project: the key's project, its public sources and the key itself. */
+export interface ProjectInfo {
+  project: ProjectSummary;
+  sources: { id: number; kind: string; name: string; config: unknown; verified: boolean; verified_at: number | null }[];
+  key: { id: number; kind: "secret" | "publishable"; scopes: string[] };
 }
 
 export interface ReportSummary {
@@ -322,13 +338,14 @@ export class BlocRA {
     if (query.to !== undefined) params.set("to", queryValue(query.to));
     if (query.name) params.set("name", query.name);
     const qs = params.toString();
-    return this.request<Metrics>("GET", `/api/v1/metrics${qs ? `?${qs}` : ""}`);
+    const { success: _ok, ...metrics } = await this.request<Metrics & { success?: boolean }>("GET", `/api/v1/metrics${qs ? `?${qs}` : ""}`);
+    return metrics;
   }
 
-  /** The project this key belongs to. */
-  async project(): Promise<ProjectSummary> {
-    const body = await this.request<{ project?: ProjectSummary }>("GET", "/api/v1/project");
-    return (body.project ?? body) as ProjectSummary;
+  /** The project this key belongs to, its public sources and the key's scopes. */
+  async project(): Promise<ProjectInfo> {
+    const { project, sources, key } = await this.request<ProjectInfo>("GET", "/api/v1/project");
+    return { project, sources, key };
   }
 
   /**

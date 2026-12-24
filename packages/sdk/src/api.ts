@@ -179,6 +179,157 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List your projects. */
+        get: operations["list_projects"];
+        put?: never;
+        /** Create a project. */
+        post: operations["create_project"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of your projects. */
+        get: operations["get_project"];
+        put?: never;
+        post?: never;
+        /** Delete a project and everything in it: sources, their rows and events, keys and recipes. */
+        delete: operations["delete_project"];
+        options?: never;
+        head?: never;
+        /** Change a project's name, description, logo or repo. Send only the fields to change; null clears. */
+        patch: operations["update_project"];
+        trace?: never;
+    };
+    "/api/projects/{id}/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A project's API keys (never the keys themselves). */
+        get: operations["list_keys"];
+        put?: never;
+        /** Create an API key. The key is in `token`, shown this once. */
+        post: operations["create_key"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}/keys/{kid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke an API key. Requests with it answer 401 from now on. */
+        delete: operations["revoke_key"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A project's sources. Secrets are never included; `has_secret` says whether one is stored. */
+        get: operations["list_sources"];
+        put?: never;
+        /** Add a source. Settings are checked for shape here; connecting and testing is a separate step. */
+        post: operations["create_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}/sources/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One source. */
+        get: operations["get_source"];
+        put?: never;
+        post?: never;
+        /** Delete a source and all its data (uploaded rows, events, recipes). */
+        delete: operations["delete_source"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}/sources/{sid}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish owner verification.
+         * @description Contracts and assets: send `{challenge_id, signature}`. GitHub: send `{}`;
+         *     your linked GitHub account must own the repo or be a public member of the
+         *     organisation that owns it (GitHub's public API; private memberships and
+         *     collaborators can't be seen without a token, so they don't count).
+         */
+        post: operations["verify_source"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{id}/sources/{sid}/verify/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start owner verification for a contract or asset source: returns the account that must sign and the message.
+         * @description The account is the contract's stored admin (an `Admin` key in its storage) or the asset's issuer.
+         */
+        post: operations["verify_challenge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/query/run": {
         parameters: {
             query?: never;
@@ -252,10 +403,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send events (scope `events:write`).
+         * @description Each event needs a `name` and an `idempotency_key`; an event whose key the
+         *     project has already seen is counted in `duplicates` and not stored again.
+         *     Invalid events are listed in `rejected` by index; the rest are stored.
+         */
+        post: operations["post_events"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Event metrics (scope `metrics:read`): counts by name and by day (UTC), and amount sums by asset. */
+        get: operations["metrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/project": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The key's project (any valid key): name, links and its public sources. */
+        get: operations["project"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AssetSum: {
+            asset: string;
+            /**
+             * Format: int64
+             * @description Events with an amount in this asset.
+             */
+            count: number;
+            /** Format: double */
+            sum: number;
+        };
         Attestation: {
             /** @example ed25519 */
             algorithm: string;
@@ -335,6 +552,35 @@ export interface components {
              */
             last_time: number;
         };
+        DayCount: {
+            /** Format: int64 */
+            count: number;
+            /** @description YYYY-MM-DD (UTC). */
+            day: string;
+            name: string;
+        };
+        Done: {
+            deleted: boolean;
+            success: boolean;
+        };
+        EventBatch: {
+            /** @description Up to 500 events. Each: `{name, idempotency_key, occurred_at?, account?, tx_hash?, amount?, asset?, properties?}`. */
+            events: Record<string, never>[];
+        };
+        EventsResult: {
+            /**
+             * Format: int64
+             * @description Newly stored.
+             */
+            accepted: number;
+            /**
+             * Format: int64
+             * @description Already stored under the same idempotency_key; not counted again.
+             */
+            duplicates: number;
+            rejected: components["schemas"]["Rejected"][];
+            success: boolean;
+        };
         Failure: {
             message: string;
             /** @description Always false. */
@@ -382,6 +628,20 @@ export interface components {
             provider: string;
             subject: string;
         };
+        KeyEnvelope: {
+            key: components["schemas"]["ProjectApiKey"];
+            success: boolean;
+        };
+        KeyInfo: {
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            scopes: string[];
+        };
+        KeyList: {
+            keys: components["schemas"]["ProjectApiKey"][];
+            success: boolean;
+        };
         Me: {
             identities: components["schemas"]["Identity"][];
             /** @description The "How did you hear about BlocRA?" question is still unanswered. */
@@ -392,10 +652,146 @@ export interface components {
             data?: components["schemas"]["Me"] | null;
             success: boolean;
         };
+        Metrics: {
+            amounts: components["schemas"]["AssetSum"][];
+            by_day: components["schemas"]["DayCount"][];
+            by_name: components["schemas"]["NameCount"][];
+            /**
+             * Format: int64
+             * @description Unix seconds, inclusive.
+             */
+            from: number;
+            name?: string | null;
+            /** Format: int64 */
+            project_id: number;
+            recipes: components["schemas"]["RecipeRef"][];
+            success: boolean;
+            /**
+             * Format: int64
+             * @description Unix seconds, exclusive.
+             */
+            to: number;
+            /** Format: int64 */
+            total: number;
+        };
+        NameCount: {
+            /** Format: int64 */
+            count: number;
+            name: string;
+        };
+        NewKey: {
+            /**
+             * Format: int64
+             * @description 1-3650; omit for no expiry.
+             */
+            expires_in_days?: number | null;
+            /** @description secret | publishable */
+            kind: string;
+            name: string;
+            /** @description events:write metrics:read reports:read reports:write (publishable: read scopes only) */
+            scopes: string[];
+        };
+        NewKeyEnvelope: {
+            key: components["schemas"]["ProjectApiKey"];
+            success: boolean;
+            /**
+             * @description The key itself. Shown once; only a hash is kept.
+             * @example blc_sk_…
+             */
+            token: string;
+        };
+        /** @description Schema only: the handlers read the body as JSON to tell absent from null. */
+        NewProject: {
+            description?: string | null;
+            /** @description `owner/name`. */
+            github_repo?: string | null;
+            /** @description https URL. */
+            logo_url?: string | null;
+            name: string;
+        };
+        NewSource: {
+            /**
+             * @description Per kind: stellar_contract {contract_id}; stellar_asset {code, issuer?};
+             *     rest {url, openapi_url?, auth: none|api_key_header|bearer, header_name?};
+             *     postgres {host, port, database, user, sslmode}; events {}; file {filename}; github {repo}.
+             */
+            config: Record<string, never>;
+            /** @description stellar_contract | stellar_asset | rest | postgres | events | file | github */
+            kind: string;
+            name: string;
+            /** @description rest {token}; postgres {password}. Encrypted at rest, never returned. */
+            secret?: Record<string, never> | null;
+        };
+        Project: {
+            /**
+             * Format: int64
+             * @description Unix seconds.
+             */
+            created_at: number;
+            description?: string | null;
+            /** @description `owner/name`. */
+            github_repo?: string | null;
+            /** Format: int64 */
+            id: number;
+            logo_url?: string | null;
+            name: string;
+            /**
+             * Format: int64
+             * @description In lists only.
+             */
+            source_count?: number | null;
+            /** Format: int64 */
+            updated_at: number;
+        };
+        ProjectApiKey: {
+            /** Format: int64 */
+            created_at: number;
+            /** Format: int64 */
+            expires_at?: number | null;
+            /** Format: int64 */
+            id: number;
+            /** @description secret | publishable */
+            kind: string;
+            /** Format: int64 */
+            last_used_at?: number | null;
+            name: string;
+            /** @description The first 12 characters, to recognise the key. */
+            prefix: string;
+            /** Format: int64 */
+            revoked_at?: number | null;
+            scopes: string[];
+            /** @description active | revoked | expired */
+            status: string;
+        };
+        ProjectEnvelope: {
+            project: components["schemas"]["Project"];
+            success: boolean;
+        };
+        ProjectList: {
+            projects: components["schemas"]["Project"][];
+            success: boolean;
+        };
         Providers: {
             github: boolean;
             google: boolean;
             success: boolean;
+        };
+        PublicProject: {
+            key: components["schemas"]["KeyInfo"];
+            project: components["schemas"]["Project"];
+            sources: components["schemas"]["PublicSource"][];
+            success: boolean;
+        };
+        PublicSource: {
+            /** @description Contract, asset and GitHub settings only; null for private systems. */
+            config: unknown;
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            name: string;
+            verified: boolean;
+            /** Format: int64 */
+            verified_at?: number | null;
         };
         QueryRun: {
             columns: string[];
@@ -415,6 +811,21 @@ export interface components {
             coverage: components["schemas"]["Coverage"][];
             success: boolean;
             tables: components["schemas"]["Table"][];
+        };
+        RecipeRef: {
+            category?: string | null;
+            /** Format: int64 */
+            id: number;
+            kind: string;
+            name: string;
+        };
+        Rejected: {
+            /**
+             * Format: int32
+             * @description Position in the batch.
+             */
+            index: number;
+            message: string;
         };
         RunRequest: {
             /**
@@ -457,11 +868,49 @@ export interface components {
             data: components["schemas"]["SignupSources"];
             success: boolean;
         };
+        Source: {
+            /** @description The non-secret settings for the kind. */
+            config: unknown;
+            /** Format: int64 */
+            created_at: number;
+            /** @description Whether a token or password is stored. Secrets are never returned. */
+            has_secret: boolean;
+            /** Format: int64 */
+            id: number;
+            /** @description stellar_contract | stellar_asset | rest | postgres | events | file | github */
+            kind: string;
+            /** Format: int64 */
+            last_checked_at?: number | null;
+            last_error?: string | null;
+            name: string;
+            /** Format: int64 */
+            project_id: number;
+            /** @description new | ok | error */
+            status: string;
+            /** Format: int64 */
+            updated_at: number;
+            /**
+             * Format: int64
+             * @description When ownership was proven (unix seconds), if it was.
+             */
+            verified_at?: number | null;
+            /** @description The account or GitHub identity that proved it. */
+            verified_by?: string | null;
+            verify_method?: string | null;
+        };
         /** @description One row of a "where sign-ups come from" breakdown. */
         SourceCount: {
             /** Format: int64 */
             users: number;
             value: string;
+        };
+        SourceEnvelope: {
+            source: components["schemas"]["Source"];
+            success: boolean;
+        };
+        SourceList: {
+            sources: components["schemas"]["Source"][];
+            success: boolean;
         };
         Subjects: {
             /** @description `contract` or `asset`. */
@@ -489,6 +938,25 @@ export interface components {
             role: string;
             username?: string | null;
             wallet_address?: string | null;
+        };
+        VerifyBody: {
+            /** @description From the challenge (contracts and assets). */
+            challenge_id?: string | null;
+            /** @description Base64 Ed25519 signature over the challenge message, raw or SEP-53. */
+            signature?: string | null;
+        };
+        VerifyChallenge: {
+            /** @description The account (`G...`) that must sign. */
+            account: string;
+            challenge_id: string;
+            /**
+             * Format: int64
+             * @description Unix seconds.
+             */
+            expires_at: number;
+            /** @description Sign these exact UTF-8 bytes. */
+            message: string;
+            success: boolean;
         };
     };
     responses: never;
@@ -830,6 +1298,515 @@ export interface operations {
             };
         };
     };
+    list_projects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Your projects */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectList"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    create_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProject"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEnvelope"];
+                };
+            };
+            /** @description Invalid fields */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    get_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The project */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEnvelope"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    delete_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    update_project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProject"];
+            };
+        };
+        responses: {
+            /** @description Updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectEnvelope"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    list_keys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Keys */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyList"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    create_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewKey"];
+            };
+        };
+        responses: {
+            /** @description Created; copy `token` now */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewKeyEnvelope"];
+                };
+            };
+            /** @description Invalid name, kind, scopes or expiry */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    revoke_key: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KeyEnvelope"];
+                };
+            };
+            /** @description Not yours or no such key */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    list_sources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sources */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceList"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    create_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewSource"];
+            };
+        };
+        responses: {
+            /** @description Added */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceEnvelope"];
+                };
+            };
+            /** @description Invalid settings */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Not yours or no such project */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Secret-bearing sources are off: the server has no credentials key */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    get_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                sid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The source */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceEnvelope"];
+                };
+            };
+            /** @description Not yours or no such source */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    delete_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                sid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Done"];
+                };
+            };
+            /** @description Not yours or no such source */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    verify_source: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                sid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyBody"];
+            };
+        };
+        responses: {
+            /** @description Verified; the source with verified_at */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceEnvelope"];
+                };
+            };
+            /** @description Bad, expired or used challenge, or wrong signature */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description GitHub account has no access to the repo */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Not yours or no such source */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    verify_challenge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                sid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sign `message` with `account` */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerifyChallenge"];
+                };
+            };
+            /** @description This source can't be verified by signature, with the reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Not yours or no such source */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
     run: {
         parameters: {
             query?: never;
@@ -980,6 +1957,140 @@ export interface operations {
             };
             /** @description `signed=true` but this server has no signing key */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    post_events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventBatch"];
+            };
+        };
+        responses: {
+            /** @description Stored */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventsResult"];
+                };
+            };
+            /** @description Not a batch, or more than 500 events */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Missing, unknown, revoked or expired key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Key lacks events:write */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Start: unix seconds, RFC 3339 or YYYY-MM-DD. Default: 30 days before `to`. */
+                from: string | null;
+                /** @description End (exclusive): unix seconds, RFC 3339 or YYYY-MM-DD. Default: now (inclusive). */
+                to: string | null;
+                /** @description Only this event name. */
+                name: string | null;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Metrics over [from, to) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Metrics"];
+                };
+            };
+            /** @description Bad range */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Missing, unknown, revoked or expired key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+            /** @description Key lacks metrics:read */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Failure"];
+                };
+            };
+        };
+    };
+    project: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The project */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProject"];
+                };
+            };
+            /** @description Missing, unknown, revoked or expired key */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

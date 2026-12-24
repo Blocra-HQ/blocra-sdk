@@ -28,13 +28,35 @@ describe.skipIf(!url || !key)("integration: a live BlocRA backend", () => {
 
   it("metrics count the events", async () => {
     const m = await client().metrics({ name });
-    const row = m.events.find((e) => e.name === name);
-    expect(row?.count).toBe(120);
+    expect(m.total).toBe(120);
+    expect(m.by_name).toEqual([{ name, count: 120 }]);
+    expect(m.by_day.reduce((n, d) => n + d.count, 0)).toBe(120);
+    expect(m.amounts).toEqual([{ asset: "XLM", sum: 180, count: 120 }]);
   });
 
   it("the project endpoint answers for this key", async () => {
     const p = await client().project();
-    expect(p.id).toBeTruthy();
+    expect(p.project.id).toBeTruthy();
+    expect(p.key.kind).toBe("secret");
+    expect(p.key.scopes).toContain("events:write");
+  });
+
+  it("stores Stellar fields and maps per-event rejections to their keys", async () => {
+    const b = client();
+    const good = b.track(`${name}_chain`, {
+      account: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      txHash: "a".repeat(64),
+      amount: "25.00",
+      asset: "USDC:GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+      occurredAt: new Date(),
+    });
+    const bad = b.track(`${name}_chain`, { txHash: "not-a-hash" });
+    const r = await b.flush();
+    expect(r.accepted).toBe(1);
+    expect(r.rejected).toHaveLength(1);
+    expect(r.rejected[0]).toMatchObject({ index: 1, idempotency_key: bad });
+    expect(r.rejected[0].message).toMatch(/tx_hash/);
+    expect(good).not.toBe(bad);
   });
 
   it("a wrong key is refused with 401 and not retried", async () => {

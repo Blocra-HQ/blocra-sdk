@@ -10,6 +10,7 @@ export {
   type FlushResult,
   type Metrics,
   type MetricsQuery,
+  type ProjectInfo,
   type ProjectSummary,
   type ReportSummary,
   type TrackFields,

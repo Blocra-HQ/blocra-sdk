@@ -214,7 +214,7 @@ describe("track() and flush()", () => {
 
 describe("metrics, project and reports", () => {
   it("builds the metrics query", async () => {
-    const api = fakeApi(() => json(200, { events: [], daily: [], amounts: [] }));
+    const api = fakeApi(() => json(200, { success: true, total: 0, by_name: [], by_day: [], amounts: [], recipes: [] }));
     const b = new BlocRA({ ...base, fetch: api.fetch });
     await b.metrics({ from: new Date("2026-12-01T00:00:00Z"), to: "2026-12-23", name: "signup" });
     expect(api.calls[0].url).toBe("https://api.example.test/api/v1/metrics?from=2026-12-01&to=2026-12-23&name=signup");

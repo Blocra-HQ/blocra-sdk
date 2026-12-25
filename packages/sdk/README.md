@@ -1,6 +1,6 @@
 # @blocra/sdk
 
-Send your app's off-chain events to BlocRA, read your metrics and reports, and verify BlocRA-signed reports. Zero dependencies; ESM and CommonJS; Node 18+, Deno, Bun, Cloudflare Workers, Vercel Edge and browsers.
+Send your app's off-chain events to BlocRA, read your metrics and reports, and verify BlocRA-signed reports. Zero dependencies; ESM and CommonJS; Node 20+, Deno, Bun, Cloudflare Workers, Vercel Edge and browsers.
 
 ## The five lines
 

@@ -2,7 +2,7 @@
 
 | Package | |
 |---|---|
-| [`@blocra/sdk`](packages/sdk) | Send app events, read metrics and reports, verify signed reports. Zero dependencies, Node 18+ and edge runtimes. |
+| [`@blocra/sdk`](packages/sdk) | Send app events, read metrics and reports, verify signed reports. Zero dependencies, Node 20+ and edge runtimes. |
 | [`@blocra/react`](packages/react) | `<VerifiedBadge>`, `<LineChart>`, `<BarChart>`. |
 
 ```ts

@@ -5,6 +5,10 @@
 | [`@blocra/sdk`](packages/sdk) | Send app events, read metrics and reports, verify signed reports. Zero dependencies, Node 20+ and edge runtimes. |
 | [`@blocra/react`](packages/react) | `<VerifiedBadge>`, `<LineChart>`, `<BarChart>`. |
 
+```sh
+npm install @blocra/sdk          # React components: npm install @blocra/react
+```
+
 ```ts
 import { BlocRA } from "@blocra/sdk";
 

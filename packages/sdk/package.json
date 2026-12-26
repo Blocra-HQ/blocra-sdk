@@ -52,5 +52,8 @@
     "type": "git",
     "url": "https://github.com/Blocra-HQ/blocra-sdk",
     "directory": "packages/sdk"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
